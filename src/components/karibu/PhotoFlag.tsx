@@ -79,11 +79,13 @@ interface PhotoFlagProps {
   label: string;
   /** Anything to show beside the Pause button, such as the photo removal link. */
   footer?: ReactNode;
+  /** A visible caption line under the ribbon saying what the photos are. */
+  caption?: string;
   /** Extra classes for the row under the ribbon, such as side padding when the ribbon runs edge to edge. */
   controlsClassName?: string;
 }
 
-export function PhotoFlag({ photos, label, footer, controlsClassName = "" }: PhotoFlagProps) {
+export function PhotoFlag({ photos, label, footer, caption, controlsClassName = "" }: PhotoFlagProps) {
   const [motion, setMotion] = useState<Motion>("auto");
   const reduced = usePrefersReducedMotion();
   const playing = motion === "playing" || (motion === "auto" && !reduced);
@@ -113,6 +115,12 @@ export function PhotoFlag({ photos, label, footer, controlsClassName = "" }: Pho
           )}
         </div>
       </div>
+      {caption ? (
+        <p className={`flex items-center gap-2 font-inter text-caption text-on-panel-dark-muted ${controlsClassName}`}>
+          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-clay-light" />
+          {caption}
+        </p>
+      ) : null}
       <div className={`flex flex-wrap items-center gap-x-5 gap-y-1 ${controlsClassName}`}>
         <button
           type="button"

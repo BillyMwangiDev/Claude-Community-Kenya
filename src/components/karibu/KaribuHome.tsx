@@ -34,6 +34,7 @@ import {
 } from "@/components/karibu/kit";
 import { PhotoFlag } from "@/components/karibu/PhotoFlag";
 import { StatsStrip } from "@/components/karibu/StatsStrip";
+import { HeroParallax } from "@/components/karibu/motion/HeroParallax";
 
 const LIST = "divide-y divide-sand border-y border-sand";
 const GROUP_LABEL = "mb-1 font-inter text-small font-semibold text-ink-muted";
@@ -81,12 +82,15 @@ export function KaribuHome({
             <Hero nextEvent={nextEvent} />
           </div>
           <div className="order-first mb-5 lg:absolute lg:inset-y-0 lg:left-[46%] lg:right-0 lg:order-none lg:mb-0 lg:flex lg:flex-col lg:justify-center">
-            <PhotoFlag
-              photos={flagPhotos}
-              label="Photos from Claude Community Kenya meetups, workshops and build days"
-              controlsClassName="px-5 md:px-10 lg:px-0 lg:pl-[18%]"
-              footer={<PhotoRemovalLink tone="onDark" />}
-            />
+            <HeroParallax>
+              <PhotoFlag
+                photos={flagPhotos}
+                label="Photos from Claude Community Kenya meetups, workshops and build days"
+                caption="Real photos from our meetups, workshops and build days."
+                controlsClassName="px-5 md:px-10 lg:px-0 lg:pl-[18%]"
+                footer={<PhotoRemovalLink tone="onDark" />}
+              />
+            </HeroParallax>
           </div>
         </div>
       </div>
