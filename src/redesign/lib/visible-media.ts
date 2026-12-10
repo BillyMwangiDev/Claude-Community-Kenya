@@ -1,9 +1,29 @@
 import { getHiddenPhotoSrcs } from "@/lib/hidden-photos";
 import { media } from "@/redesign/data/media";
 import type { Photo } from "@/redesign/data/types";
+import { liveDataEnabled, liveGalleryPhotos } from "@/redesign/lib/live";
+
+/** Preview only: the community photos the live site publishes (no database, so no hidden list to read). */
+async function loadLiveGalleryPhotos(): Promise<Photo[]> {
+  try {
+    return (await liveGalleryPhotos()).map((p) => ({
+      id: p.id,
+      src: p.url,
+      alt: p.alt ?? p.event?.title ?? "Community photo",
+      caption: p.caption ?? undefined,
+      credit: p.photographer ?? undefined,
+      width: 1600,
+      height: 1067,
+    }));
+  } catch (error) {
+    console.error("[live-data] gallery photos unavailable:", error instanceof Error ? error.message : error);
+    return [];
+  }
+}
 
 /** The gallery wall's real community photos, minus any photo an admin hid. */
 export async function loadGalleryPhotos(): Promise<Photo[]> {
+  if (liveDataEnabled()) return loadLiveGalleryPhotos();
   const { realPhotos } = await import("@/redesign/data/media");
   let hidden: ReadonlySet<string>;
   try {

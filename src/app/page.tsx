@@ -16,7 +16,7 @@ import { People } from "@/redesign/sections/People";
 // import { RoleDeck } from "@/redesign/summit/RoleDeck";
 import { PartnersBand } from "@/redesign/summit/PartnersBand";
 import { SummitMotion } from "@/redesign/summit/SummitMotion";
-import { getEvents } from "@/redesign/lib/repository";
+import { getEvents, getLiveStats } from "@/redesign/lib/repository";
 import { team } from "@/redesign/data/team";
 import { StatsStrip, type StatItem } from "@/redesign/summit/StatsStrip";
 import { partners } from "@/redesign/data/partners";
@@ -28,11 +28,22 @@ export default async function Home() {
   const cities = new Set(events.map((e) => e.city)).size;
   // Every figure comes from their events table. A count of 0 is left out, and with no events
   // (for example when the database is unavailable) the whole strip is hidden. No fixed fallback numbers.
-  const stats: StatItem[] = [
-    { value: events.length, label: "Events so far", source: "Live events list" },
-    { value: cities, label: "Cities", source: "Nairobi, Mombasa, Kisumu" },
-    { value: counted.length ? Math.max(...counted) : 0, label: "Builders at one Impact Lab", source: "AI Mashinani, July 2026" },
-  ].filter((s) => s.value > 0);
+  // On the database-free preview, the numbers come from the live community site's public stats instead.
+  const live = await getLiveStats();
+  const stats: StatItem[] = (
+    live
+      ? [
+          { value: live.eventsHeld, label: "Events so far", source: "Community site count" },
+          { value: live.cities, label: "Cities", source: live.cityNames.join(", ") || "Community site count" },
+          { value: live.members, label: "Community members", source: "Discord, WhatsApp and LinkedIn" },
+          { value: live.resources, label: "Learning resources", source: "Community site count" },
+        ]
+      : [
+          { value: events.length, label: "Events so far", source: "Live events list" },
+          { value: cities, label: "Cities", source: "Nairobi, Mombasa, Kisumu" },
+          { value: counted.length ? Math.max(...counted) : 0, label: "Builders at one Impact Lab", source: "AI Mashinani, July 2026" },
+        ]
+  ).filter((s) => s.value > 0);
 
   return (
     <>
