@@ -16,6 +16,7 @@ import type { PublishedConversationsReport } from "@/lib/conversations/queries"
 import { listPublishedRecapCohorts } from "@/lib/impact-lab/public-recap-store"
 import { faqs, type FAQ } from "@/data/faq"
 import type { Event } from "@/lib/types"
+import { getHomeStats, type HomeStat } from "@/lib/home/home-stats"
 
 export const HOME_SEASON_DATES = 3
 export const HOME_FEATURED_COUNT = 3
@@ -45,6 +46,8 @@ export interface HomeData {
   featured: ShowcasePostView[]
   latestReport: LatestReport | null
   faqItems: FAQ[]
+  /** Real counts for the stats strip; empty hides the strip. */
+  stats: HomeStat[]
 }
 
 type RecapSummary = Pick<SeasonRecap, "cohort" | "eventName" | "publishedAt">
@@ -115,12 +118,13 @@ async function softRead<T>(label: string, read: () => Promise<T>, fallback: T): 
 /** Everything the Home page renders. Never throws. */
 export async function loadHomeData(): Promise<HomeData> {
   const season = currentSeason()
-  const [nextEvent, seasonEvents, featured, recaps, reports] = await Promise.all([
+  const [nextEvent, seasonEvents, featured, recaps, reports, stats] = await Promise.all([
     softRead("next event", getNextEvent, null as Event | null),
     softRead("season", async () => (await getSeasonData(season)).events, [] as Event[]),
     softRead("featured", () => listFeaturedSubmissions(HOME_FEATURED_COUNT), [] as ShowcasePostView[]),
     softRead("recaps", listPublishedRecapCohorts, [] as RecapSummary[]),
     softRead("reports", listPublishedConversationsReports, [] as PublishedConversationsReport[]),
+    softRead("stats", getHomeStats, [] as HomeStat[]),
   ])
 
   const today = todayInNairobi()
@@ -141,5 +145,6 @@ export async function loadHomeData(): Promise<HomeData> {
     featured,
     latestReport: pickLatestReport(recaps, reports),
     faqItems: faqs.slice(0, HOME_FAQ_COUNT),
+    stats,
   }
 }

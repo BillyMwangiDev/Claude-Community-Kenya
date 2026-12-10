@@ -7,7 +7,8 @@
  * ribbon runs edge to edge above the words; at lg the words sit left and the
  * ribbon flies off the right edge (Peter's pick, 9 Dec 2026: the dark flag
  * band). Sections below the hero have 48px between them, 96px at lg.
- * No counts, no scroll-reveal wrappers: everything is visible without JS.
+ * The stats strip shows real database counts only, and hides itself until
+ * there are some. No scroll-reveal wrappers: everything is visible without JS.
  *
  * A server component: data arrives as props from `src/app/page.tsx` and every
  * join button points at `/join`. FaqAccordion and PhotoFlag are the client parts.
@@ -32,6 +33,7 @@ import {
   WRAP,
 } from "@/components/karibu/kit";
 import { PhotoFlag } from "@/components/karibu/PhotoFlag";
+import { StatsStrip } from "@/components/karibu/StatsStrip";
 
 const LIST = "divide-y divide-sand border-y border-sand";
 const GROUP_LABEL = "mb-1 font-inter text-small font-semibold text-ink-muted";
@@ -58,6 +60,7 @@ export function KaribuHome({
   featured,
   latestReport,
   faqItems,
+  stats,
   flagPhotos,
 }: HomeData & {
   /** The hero ribbon photos, with any an admin has hidden already left out. */
@@ -87,7 +90,8 @@ export function KaribuHome({
           </div>
         </div>
       </div>
-      <div className={`${WRAP} space-y-12 pb-12 lg:space-y-24 lg:pb-24 lg:pt-24`}>
+      <div className={`${WRAP} space-y-12 pb-12 lg:space-y-24 lg:pb-24 ${stats.length > 0 ? "lg:pt-12" : "lg:pt-24"}`}>
+        <StatsStrip stats={stats} />
         <SeasonSection
           season={season}
           live={seasonLive}
