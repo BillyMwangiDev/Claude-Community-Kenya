@@ -12,6 +12,7 @@
  * from /admin/photos/[id].
  */
 import { prisma } from "@/lib/prisma"
+import { liveDataEnabled, liveVisibleStaticPhotos } from "@/lib/live"
 import {
   FIRST_MEETUP_PHOTO,
   FLAG_PHOTOS,
@@ -38,6 +39,12 @@ export function isPublicStaticPhoto(src: string): boolean {
 
 /** The hidden paths. One primary-key scan of a table of a handful of rows. */
 export async function getHiddenPhotoSrcs(): Promise<Set<string>> {
+  if (liveDataEnabled()) {
+    // Preview: hidden means "not shown on the live pages right now". No read fails closed.
+    const visible = await liveVisibleStaticPhotos(PUBLIC_STATIC_PHOTOS)
+    if (!visible) throw new Error("live pages could not be read")
+    return new Set(PUBLIC_STATIC_PHOTOS.filter((src) => !visible.has(src)))
+  }
   const rows = await prisma.hiddenPhoto.findMany({ select: { src: true } })
   return new Set(rows.map((row) => row.src))
 }

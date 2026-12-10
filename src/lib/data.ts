@@ -9,6 +9,15 @@ import { decodeHtmlEntities } from "@/lib/input-sanitization"
 import { publicUrl, variantKey } from "@/lib/gallery/r2"
 import { startOfTodayEAT } from "@/lib/event-dates"
 import { pickEventCovers } from "@/lib/events/event-covers"
+import {
+  liveAboutPhotos,
+  liveBlogPosts,
+  liveDataEnabled,
+  liveEventCovers,
+  liveEventPhotos,
+  liveEvents,
+  liveTeam,
+} from "@/lib/live"
 import type { Event } from "@/lib/types"
 import type {
   Event as PrismaEvent,
@@ -236,11 +245,13 @@ function mapPrismaTeamMember(t: PrismaTeamMember): TeamMemberView {
 // ─── Data Fetchers ──────────────────────────────────────────────────────────
 
 export async function getEvents(): Promise<Event[]> {
+  if (liveDataEnabled()) return liveEvents()
   const rows = await prisma.event.findMany({ orderBy: { date: "desc" } })
   return rows.map(mapPrismaEvent)
 }
 
 export async function getEventBySlug(slug: string): Promise<Event | null> {
+  if (liveDataEnabled()) return (await liveEvents()).find((e) => e.slug === slug) ?? null
   const row = await prisma.event.findUnique({ where: { slug } })
   return row ? mapPrismaEvent(row) : null
 }
@@ -255,7 +266,16 @@ function upcomingWhere(): Prisma.EventWhereInput {
   }
 }
 
+/** Upcoming from a full list, in the same sense as upcomingWhere: on or after today in Nairobi, soonest first. */
+function upcomingFrom(events: Event[]): Event[] {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" })
+  return events
+    .filter((e) => (e.status === "upcoming" || e.status === "registration-open") && e.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))
+}
+
 export async function getUpcomingEvents(): Promise<Event[]> {
+  if (liveDataEnabled()) return upcomingFrom(await liveEvents())
   const rows = await prisma.event.findMany({
     where: upcomingWhere(),
     orderBy: { date: "asc" },
@@ -265,6 +285,7 @@ export async function getUpcomingEvents(): Promise<Event[]> {
 
 /** The soonest upcoming event alone, for the sitewide band, which names one. */
 export async function getNextEvent(): Promise<Event | null> {
+  if (liveDataEnabled()) return upcomingFrom(await liveEvents())[0] ?? null
   const row = await prisma.event.findFirst({
     where: upcomingWhere(),
     orderBy: { date: "asc" },
@@ -280,6 +301,10 @@ export async function getNextEvent(): Promise<Event | null> {
  * actually happened.
  */
 export async function getLatestPastEvent(): Promise<Event | null> {
+  if (liveDataEnabled()) {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" })
+    return (await liveEvents()).find((e) => e.date < today) ?? null
+  }
   const row = await prisma.event.findFirst({
     where: { date: { lt: startOfTodayEAT() } },
     orderBy: { date: "desc" },
@@ -288,6 +313,7 @@ export async function getLatestPastEvent(): Promise<Event | null> {
 }
 
 export async function getBlogPosts(): Promise<BlogPostView[]> {
+  if (liveDataEnabled()) return liveBlogPosts()
   const rows = await prisma.blogPost.findMany({
     where: { status: "PUBLISHED" },
     orderBy: { publishedAt: "desc" },
@@ -449,6 +475,11 @@ export async function getGalleryPhotos(
   options: GetGalleryOptions = {},
 ): Promise<PhotoView[]> {
   const { limit, eventSlug, featuredOnly } = options
+  if (liveDataEnabled()) {
+    const photos = eventSlug ? await liveEventPhotos(eventSlug) : await liveAboutPhotos()
+    const kept = featuredOnly ? photos.filter((p) => p.featured) : photos
+    return limit ? kept.slice(0, limit) : kept
+  }
   const rows = await prisma.meetupPhoto.findMany({
     where: {
       ...(eventSlug ? { event: { slug: eventSlug } } : {}),
@@ -487,6 +518,7 @@ export async function getGalleryPhotos(
  * for past events that have no poster. Keyed by event slug.
  */
 export async function getEventCoverPhotos(): Promise<Record<string, string>> {
+  if (liveDataEnabled()) return liveEventCovers(await liveEvents(), 16)
   const rows = await prisma.meetupPhoto.findMany({
     where: { eventId: { not: null } },
     select: {
@@ -629,6 +661,7 @@ export async function getEventsWithPhotos(): Promise<
 }
 
 export async function getTeamMembers(): Promise<TeamMemberView[]> {
+  if (liveDataEnabled()) return liveTeam()
   const rows = await prisma.teamMember.findMany({
     where: { active: true },
     orderBy: [{ featured: "desc" }, { order: "asc" }, { name: "asc" }],

@@ -4,6 +4,7 @@ import { FEED_PAGE_SIZE } from "@/lib/constants"
 import { HOT_SCORE_SQL, type ShowcaseSort } from "@/lib/showcase/ranking"
 import type { MediaDescriptor } from "@/lib/showcase/media"
 import { SUBMISSION_TYPES, type NeedKey, type SubmissionType } from "@/lib/showcase/constants"
+import { liveDataEnabled, liveShowcase } from "@/lib/live"
 
 export interface BuiltWith {
   models: string[]
@@ -111,6 +112,17 @@ export async function getShowcasePosts(opts?: {
 
   const types: readonly SubmissionType[] = opts?.type ? [opts.type] : SUBMISSION_TYPES
 
+  if (liveDataEnabled()) {
+    const matching = (await liveShowcase())
+      .filter((p) => types.includes(p.type))
+      .filter((p) => !opts?.eventId || p.eventSlug === opts.eventId)
+      .filter((p) => !opts?.need || p.needs.includes(opts.need as NeedKey))
+    const ordered = [...matching].sort((a, b) =>
+      sort === "popular" ? b.upvoteCount - a.upvoteCount : b.createdAt.localeCompare(a.createdAt),
+    )
+    return { items: ordered.slice(skip, skip + limit), total: ordered.length }
+  }
+
   const where: Prisma.CommunitySubmissionWhereInput = {
     type: { in: [...types] },
     status: "APPROVED",
@@ -187,6 +199,7 @@ export async function getShowcasePosts(opts?: {
  * project.
  */
 export async function listFeaturedSubmissions(limit: number): Promise<ShowcasePostView[]> {
+  if (liveDataEnabled()) return (await liveShowcase(1)).slice(0, limit)
   const rows = await prisma.communitySubmission.findMany({
     where: { status: "APPROVED", featured: true },
     orderBy: { createdAt: "desc" },

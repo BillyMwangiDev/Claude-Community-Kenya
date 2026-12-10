@@ -9,6 +9,7 @@
 
 import { prisma } from "@/lib/prisma"
 import { startOfTodayEAT } from "@/lib/event-dates"
+import { liveDataEnabled, liveEvents, liveShowcase } from "@/lib/live"
 
 export interface HomeStat {
   /** Stable key for React and tests. */
@@ -41,6 +42,12 @@ export function countCities(cities: readonly (string | null | undefined)[]): num
 
 /** Reads the three counts. Throws on a database error; callers fail soft. */
 export async function getHomeStats(): Promise<HomeStat[]> {
+  if (liveDataEnabled()) {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" })
+    const held = (await liveEvents()).filter((e) => e.date < today && e.status !== "cancelled")
+    const projects = (await liveShowcase()).length
+    return buildHomeStats({ eventsHeld: held.length, cities: countCities(held.map((e) => e.city)), projects })
+  }
   const [held, projects] = await Promise.all([
     prisma.event.findMany({
       where: { date: { lt: startOfTodayEAT() }, status: { not: "CANCELLED" } },
