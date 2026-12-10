@@ -15,15 +15,23 @@
  * columns. Brand over the email sign-up on the left; Explore, Take part and
  * Follow as three link columns beside it; the small print in a ruled bottom
  * bar. Phones keep the stacked order above, unchanged.
+ *
+ * Under the description a cities line names where the community meets, in
+ * clay with sand dots, the same quiet line as the event meta.
  */
 
 import Link from "next/link";
 import Image from "next/image";
 import { useSocialLinks } from "@/contexts/SocialLinksContext";
-import { NewTabNote, WRAP } from "@/components/karibu/kit";
+import { NewTabNote, PhotoRemovalLink, WRAP } from "@/components/karibu/kit";
 import { SITE_SELF_DESCRIPTION } from "@/lib/constants";
 import { KaribuNewsletterForm } from "@/components/karibu/KaribuNewsletterForm";
-import { FOOTER_EXPLORE, FOOTER_GET_INVOLVED, type FooterLink } from "@/components/karibu/footer-links";
+import {
+  FOOTER_CITIES,
+  FOOTER_EXPLORE,
+  FOOTER_GET_INVOLVED,
+  type FooterLink,
+} from "@/components/karibu/footer-links";
 
 const ROW_LINK = "flex min-h-11 items-center font-inter text-small text-ink transition-colors hover:text-clay lg:min-h-9";
 const GROUP_HEADING = "font-inter text-caption font-semibold text-ink-muted";
@@ -59,6 +67,17 @@ export function KaribuFooter() {
           <p className="max-w-[460px] font-inter text-small text-ink-soft">
             {SITE_SELF_DESCRIPTION}
           </p>
+          <p className="flex flex-wrap items-center gap-x-2 font-inter text-small font-semibold text-clay">
+            <span className="sr-only">We meet in </span>
+            {FOOTER_CITIES.map((city, index) => (
+              <span key={city} className="inline-flex items-center gap-2">
+                {index > 0 ? (
+                  <span aria-hidden="true" className="size-1 rounded-full bg-sand-2" />
+                ) : null}
+                {city}
+              </span>
+            ))}
+          </p>
         </div>
 
         <nav id="site-links" aria-label="Footer" className="grid scroll-mt-16 grid-cols-2 gap-x-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:gap-x-12">
@@ -90,7 +109,10 @@ export function KaribuFooter() {
             funding + API credits). Views expressed here are community-held, not Anthropic&apos;s positions.
             &ldquo;Claude&rdquo; is a trademark of Anthropic PBC.
           </p>
-          <p className="lg:shrink-0">© 2026 Claude Community Kenya. A community, not a product.</p>
+          <div className="flex flex-col gap-1 lg:shrink-0 lg:items-end">
+            <PhotoRemovalLink className="text-caption lg:min-h-9" />
+            <p>© 2026 Claude Community Kenya. A community, not a product.</p>
+          </div>
         </div>
       </div>
     </footer>

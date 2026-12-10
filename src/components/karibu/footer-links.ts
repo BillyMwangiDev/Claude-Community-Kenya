@@ -14,6 +14,7 @@ export const FOOTER_EXPLORE: readonly FooterLink[] = [
   { label: "Events", href: "/events" },
   { label: "Learn", href: "/resources" },
   { label: "Showcase", href: "/showcase" },
+  { label: "Blog", href: "/blog" },
   { label: "Reports", href: "/reports" },
   { label: "About", href: "/about" },
 ];
@@ -24,3 +25,6 @@ export const FOOTER_GET_INVOLVED: readonly FooterLink[] = [
   { label: "Code of conduct", href: "/code-of-conduct" },
   { label: "Your data", href: "/account/data" },
 ];
+
+/** The cities line under the footer brand: where the community meets. */
+export const FOOTER_CITIES: readonly string[] = ["Nairobi", "Mombasa", "Kisumu"];

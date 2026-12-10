@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FOOTER_EXPLORE, FOOTER_GET_INVOLVED } from "../footer-links";
+import { FOOTER_CITIES, FOOTER_EXPLORE, FOOTER_GET_INVOLVED } from "../footer-links";
 
 describe("footer-links", () => {
   it("carries the spec S1 links", () => {
@@ -23,6 +23,13 @@ describe("footer-links", () => {
       expect(existsSync(join(process.cwd(), "src/app", href, "page.tsx"))).toBe(true);
     },
   );
+
+  it("names the cities the community meets in", () => {
+    expect(FOOTER_CITIES).toEqual(["Nairobi", "Mombasa", "Kisumu"]);
+    const src = readFileSync("src/components/karibu/KaribuFooter.tsx", "utf8");
+    expect(src).toContain("FOOTER_CITIES.map");
+    expect(src).toContain("<PhotoRemovalLink");
+  });
 
   it("footer copy is plain English and anchors the no-JS menu target", () => {
     const src = readFileSync("src/components/karibu/KaribuFooter.tsx", "utf8");
