@@ -17,7 +17,16 @@ import { CtaBand } from "@/components/karibu/CtaBand";
 import { FramedPhoto } from "@/components/karibu/FramedPhoto";
 import { SupporterWall } from "@/components/karibu/SupporterWall";
 import { SUPPORTERS } from "@/components/karibu/supporters";
-import { LEAD, Masthead, NewTabNote, Section, SectionHeading, WRAP } from "@/components/karibu/kit";
+import {
+  LEAD,
+  Masthead,
+  NewTabNote,
+  Photo,
+  PhotoRemovalLink,
+  Section,
+  SectionHeading,
+  WRAP,
+} from "@/components/karibu/kit";
 import { SITE_SELF_DESCRIPTION } from "@/lib/constants";
 
 interface TimelineEntry {
@@ -86,11 +95,14 @@ export function KaribuAbout({
             </p>
           </div>
           {firstMeetupPhoto && (
-            <FramedPhoto
-              src={firstMeetupPhoto}
-              alt="A Claude Community Kenya founding meetup"
-              caption="First meetup · Jan 2026"
-            />
+            <div>
+              <FramedPhoto
+                src={firstMeetupPhoto}
+                alt="A Claude Community Kenya founding meetup"
+                caption="First meetup · Jan 2026"
+              />
+              {lifePhotos.length === 0 ? <PhotoRemovalLink className="mt-2" /> : null}
+            </div>
           )}
         </div>
       </Section>
@@ -124,18 +136,16 @@ export function KaribuAbout({
         <Section id="community-life" title="In the room">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {lifePhotos.map((photo) => (
-              <div key={photo.id} className="relative aspect-[4/3] overflow-hidden rounded-card bg-paper-alt">
-                <Image
-                  src={photo.thumbnailUrl ?? photo.url}
-                  alt={photo.alt ?? ""}
-                  fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  unoptimized={photo.fromR2}
-                  className="object-cover"
-                />
-              </div>
+              <Photo
+                key={photo.id}
+                src={photo.thumbnailUrl ?? photo.url}
+                alt={photo.alt ?? photo.caption ?? "A Claude Community Kenya meetup"}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                unoptimized={photo.fromR2}
+              />
             ))}
           </div>
+          <PhotoRemovalLink className="mt-3" />
         </Section>
       )}
 

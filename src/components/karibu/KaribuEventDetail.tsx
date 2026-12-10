@@ -28,6 +28,8 @@ import {
   Button,
   EventRow,
   H1,
+  Photo,
+  PhotoRemovalLink,
   LEAD,
   LINK,
   NewTabNote,
@@ -441,25 +443,27 @@ function PhotoStrip({ photos }: { photos: PhotoView[] }) {
                 aria-label={photo.caption ?? `Open photo ${i + 1}`}
                 className="group relative block w-full overflow-hidden rounded-card border border-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay/50"
               >
-                <div className="relative aspect-square w-full overflow-hidden">
-                  <Image
-                    src={photo.thumbnailUrl ?? photo.url}
-                    alt={photo.alt ?? photo.caption ?? "Meetup photo"}
-                    fill
-                    sizes="(max-width: 640px) 33vw, 200px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                  />
-                  {lastWithMore && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-scrim/60 font-inter text-body font-semibold text-scrim-text backdrop-blur-sm">
-                      +{photos.length - preview.length} more
-                    </div>
-                  )}
-                </div>
+                <Photo
+                  src={photo.thumbnailUrl ?? photo.url}
+                  alt={photo.alt ?? photo.caption ?? "Meetup photo"}
+                  ratio="1/1"
+                  sizes="(max-width: 640px) 33vw, 200px"
+                  frameClassName="rounded-none"
+                  imageClassName="transition-transform duration-500 group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  overlay={
+                    lastWithMore ? (
+                      <div className="absolute inset-0 flex items-center justify-center bg-scrim/60 font-inter text-body font-semibold text-scrim-text backdrop-blur-sm">
+                        +{photos.length - preview.length} more
+                      </div>
+                    ) : null
+                  }
+                />
               </button>
             </li>
           );
         })}
       </ul>
+      <PhotoRemovalLink className="mt-2" />
       <PhotoLightbox
         photos={photos}
         currentIndex={lightboxIndex}

@@ -14,7 +14,7 @@ import { signupUrl } from "@/lib/seasons/calendar"
 import type { SeasonData } from "@/lib/seasons/queries"
 import { formatDate } from "@/lib/utils"
 import { CtaBand } from "@/components/karibu/CtaBand"
-import { Button, Clawd, EventRow, H1, LEAD, Photo, SectionHeading, WRAP } from "@/components/karibu/kit"
+import { Button, Clawd, EventRow, H1, LEAD, Photo, PhotoRemovalLink, SectionHeading, WRAP } from "@/components/karibu/kit"
 
 /** Most photos shown; the site has no gallery page to send the rest to. */
 const PHOTO_MAX = 6
@@ -173,6 +173,7 @@ export function KaribuSeason({ season, data }: KaribuSeasonProps) {
               )
             })}
           </div>
+          <PhotoRemovalLink className="mt-2" />
         </section>
       )}
 

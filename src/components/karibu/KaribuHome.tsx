@@ -25,6 +25,7 @@ import {
   H1_ON_DARK,
   LINK,
   PANEL_DARK,
+  PhotoRemovalLink,
   SectionHeading,
   splitTitleCity,
   WorkCard,
@@ -81,14 +82,7 @@ export function KaribuHome({
               photos={flagPhotos}
               label="Photos from Claude Community Kenya meetups, workshops and build days"
               controlsClassName="px-5 md:px-10 lg:px-0 lg:pl-[18%]"
-              footer={
-                <Link
-                  href="/photos/remove"
-                  className="inline-flex min-h-11 items-center font-inter text-small text-on-panel-dark-muted underline decoration-on-panel-dark-muted/50 underline-offset-4 transition-colors hover:text-clay-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-light"
-                >
-                  Want a photo of you removed?
-                </Link>
-              }
+              footer={<PhotoRemovalLink tone="onDark" />}
             />
           </div>
         </div>

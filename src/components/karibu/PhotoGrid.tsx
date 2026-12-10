@@ -4,7 +4,8 @@
  * tiles — pass only photos that exist.
  */
 
-import Image from "next/image";
+import { Photo } from "@/components/karibu/kit/Photo";
+import { PhotoRemovalLink } from "@/components/karibu/kit/PhotoRemovalLink";
 
 export interface GridPhoto {
   src: string;
@@ -26,18 +27,18 @@ const COLS: Record<2 | 3 | 4, string> = {
 export function PhotoGrid({ photos, columns = 4, className }: PhotoGridProps) {
   if (photos.length === 0) return null;
   return (
-    <div className={`grid gap-3 ${COLS[columns]} ${className ?? ""}`}>
-      {photos.map((photo) => (
-        <div key={photo.src} className="frame-base frame-tile rounded-xl">
-          <Image
+    <div className={className}>
+      <div className={`grid gap-3 ${COLS[columns]}`}>
+        {photos.map((photo) => (
+          <Photo
+            key={photo.src}
             src={photo.src}
             alt={photo.alt}
-            fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="object-cover"
           />
-        </div>
-      ))}
+        ))}
+      </div>
+      <PhotoRemovalLink className="mt-2" />
     </div>
   );
 }
