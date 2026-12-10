@@ -3,8 +3,8 @@
 /**
  * KaribuNav: the public site's navigation chrome. A thin wrapper that owns
  * whether the phone menu sheet is open and renders the header, the fixed
- * bottom tabs and the sheet. No scroll listeners: the header never changes
- * and the tabs are always there. The sheet closes whenever the route changes.
+ * bottom tabs and the sheet. The header keeps its height and only adds a rule
+ * and shadow once the page scrolls; the tabs are always there. The sheet closes whenever the route changes.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
