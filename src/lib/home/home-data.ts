@@ -16,6 +16,7 @@ import type { PublishedConversationsReport } from "@/lib/conversations/queries"
 import { listPublishedRecapCohorts } from "@/lib/impact-lab/public-recap-store"
 import { faqs, type FAQ } from "@/data/faq"
 import type { Event } from "@/lib/types"
+import { isCancelled } from "@/lib/events/event-list"
 import { getHomeStats, type HomeStat } from "@/lib/home/home-stats"
 
 export const HOME_SEASON_DATES = 3
@@ -55,16 +56,19 @@ type RecapSummary = Pick<SeasonRecap, "cohort" | "eventName" | "publishedAt">
 /** The next `limit` events dated `today` (YYYY-MM-DD) or later, soonest first. */
 export function nextSeasonDates(events: Event[], today: string, limit: number): Event[] {
   return events
-    .filter((event) => event.date >= today)
+    .filter((event) => event.date >= today && !isCancelled(event))
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit)
 }
 
 /**
  * Splits events around `today` (YYYY-MM-DD): `held` is dated before today,
- * newest first; `ahead` is today or later, soonest first.
+ * newest first; `ahead` is today or later, soonest first. Cancelled events
+ * are in neither: one dated ahead is not coming, and one dated before never
+ * happened.
  */
-export function seasonProgress(events: Event[], today: string): { held: Event[]; ahead: Event[] } {
+export function seasonProgress(allEvents: Event[], today: string): { held: Event[]; ahead: Event[] } {
+  const events = allEvents.filter((event) => !isCancelled(event))
   const held = events.filter((event) => event.date < today).sort((a, b) => b.date.localeCompare(a.date))
   const ahead = events.filter((event) => event.date >= today).sort((a, b) => a.date.localeCompare(b.date))
   return { held, ahead }

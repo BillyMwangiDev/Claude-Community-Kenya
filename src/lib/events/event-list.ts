@@ -46,14 +46,19 @@ function parseDay(date: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed
 }
 
+/** True for a cancelled event. The one place that rule lives. */
+export function isCancelled(event: Pick<Event, "status">): boolean {
+  return event.status === "cancelled"
+}
+
 /**
- * True when the event is over. A completed status always counts, and so does a
+ * True when the event is over. A completed or cancelled status always counts, and so does a
  * date that has passed. An unparseable date counts as over: a malformed row
  * must not be advertised as upcoming (the inverse of `isEventPast` alone,
  * which returns false for bad dates).
  */
 function isOver(event: Event): boolean {
-  if (event.status === "completed") return true
+  if (event.status === "completed" || isCancelled(event)) return true
   if (parseDay(event.date) === null) return true
   return isEventPast(event.date)
 }

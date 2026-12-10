@@ -30,7 +30,9 @@ const EVENT_STATUS_MAP: Record<string, Event["status"]> = {
   REGISTRATION_OPEN: "registration-open",
   COMPLETED: "completed",
   SOLD_OUT: "sold-out",
-  CANCELLED: "completed", // fallback
+  // Its own status, so no list can mistake a cancelled future date for a
+  // coming event (see isCancelled in lib/events/event-list.ts).
+  CANCELLED: "cancelled",
 }
 
 const EVENT_TYPE_MAP: Record<string, Event["type"]> = {
