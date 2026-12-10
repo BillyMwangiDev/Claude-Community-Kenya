@@ -15,6 +15,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation"
 import { X } from "lucide-react"
+import { AnimatePresence, MotionConfig, motion } from "framer-motion"
 import type { ShowcasePostView } from "@/lib/showcase/queries"
 import type { ShowcaseSort } from "@/lib/showcase/ranking"
 import { NEED_LABELS, type NeedKey } from "@/lib/showcase/constants"
@@ -161,11 +162,25 @@ export function ShowcaseFeed({
         ) : total > 0 ? (
           <>
             {items.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {items.map((post) => (
-                  <ShowcaseCard key={post.slug} post={post} />
-                ))}
-              </div>
+              <MotionConfig reducedMotion="user">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {items.map((post) => (
+                      <motion.div
+                        key={post.slug}
+                        layout
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
+                        className="flex min-w-0 *:w-full"
+                      >
+                        <ShowcaseCard post={post} />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </MotionConfig>
             ) : (
               // An out-of-range ?page (stale bookmark, removed post): keep the
               // pagination visible so the visitor can get back.

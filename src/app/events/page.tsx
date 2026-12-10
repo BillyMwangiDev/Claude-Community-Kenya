@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { KaribuEvents } from "@/components/karibu/KaribuEvents";
 import { BreadcrumbSchema } from "@/components/schema/BreadcrumbSchema";
-import { getEvents } from "@/lib/data";
+import { getEventCoverPhotos, getEvents } from "@/lib/data";
 
 export const revalidate = 1800;
 
@@ -24,14 +24,17 @@ export const metadata: Metadata = {
 };
 
 export default async function EventsPage() {
-  const events = await getEvents().catch(() => []);
+  const [events, photoCovers] = await Promise.all([
+    getEvents().catch(() => []),
+    getEventCoverPhotos().catch(() => ({}) as Record<string, string>),
+  ]);
   return (
     <>
       <BreadcrumbSchema items={[{ name: "Home", url: "/" }, { name: "Events" }]} />
       {/* useSearchParams (?city=/?type= from the home page's track links)
        * needs a Suspense boundary since this page is statically revalidated. */}
       <Suspense>
-        <KaribuEvents events={events} />
+        <KaribuEvents events={events} photoCovers={photoCovers} />
       </Suspense>
     </>
   );

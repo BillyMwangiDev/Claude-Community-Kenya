@@ -8,13 +8,16 @@
  * Filter state lives in the URL (`?city=`, `?type=`) so a filtered view can be
  * shared. The choice is held in React state for an instant response and
  * mirrored to the address bar with `history.replaceState`; a router push
- * would re-fetch this dynamic route on every tap. There is no animation: the
- * list simply re-renders. All list logic is in `lib/events/event-list.ts`.
+ * would re-fetch this dynamic route on every tap. When a filter changes the
+ * past-event tiles reflow calmly (Framer Motion layout, a short fade for
+ * tiles that come and go); under reduced motion they simply re-render. All
+ * list logic is in `lib/events/event-list.ts`.
  */
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import type { Event } from "@/lib/types";
 import { useSocialLinks } from "@/contexts/SocialLinksContext";
 import {
@@ -70,7 +73,16 @@ function buildFilters(events: readonly Event[]): EventFilter[] {
   ];
 }
 
-export function KaribuEvents({ events }: { events: Event[] }) {
+const REFLOW = { duration: 0.32, ease: [0.4, 0, 0.2, 1] as const };
+
+export function KaribuEvents({
+  events,
+  photoCovers = {},
+}: {
+  events: Event[];
+  /** Event slug to a photo from its own album, for past events with no poster. */
+  photoCovers?: Record<string, string>;
+}) {
   const searchParams = useSearchParams();
   const { whatsapp } = useSocialLinks();
   const filters = useMemo(() => buildFilters(events), [events]);
@@ -102,7 +114,7 @@ export function KaribuEvents({ events }: { events: Event[] }) {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <div className={`${WRAP} flex flex-col gap-2 pb-4 pt-6`}>
         <h1 className={H1}>Events</h1>
         <p className={LEAD}>
@@ -220,11 +232,25 @@ export function KaribuEvents({ events }: { events: Event[] }) {
           <div key={group.key} className="mb-6">
             <h3 className="mb-1 font-inter text-small font-semibold text-ink-muted">{group.label}</h3>
             <ul className="divide-y divide-sand border-y border-sand lg:grid lg:grid-cols-3 lg:gap-4 lg:divide-y-0 lg:border-y-0">
-              {group.events.map((event) => (
-                <li key={event.slug}>
-                  <EventRow event={event} href={`/events/${event.slug}`} tile />
-                </li>
-              ))}
+              <AnimatePresence initial={false} mode="popLayout">
+                {group.events.map((event) => (
+                  <motion.li
+                    key={event.slug}
+                    layout
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={REFLOW}
+                  >
+                    <EventRow
+                      event={event}
+                      href={`/events/${event.slug}`}
+                      tile
+                      photoCover={photoCovers[event.slug] ?? null}
+                    />
+                  </motion.li>
+                ))}
+              </AnimatePresence>
             </ul>
           </div>
         ))}
@@ -239,6 +265,6 @@ export function KaribuEvents({ events }: { events: Event[] }) {
       <section className={`${WRAP} pb-16`} aria-label="Join the community">
         <CtaBand />
       </section>
-    </>
+    </MotionConfig>
   );
 }

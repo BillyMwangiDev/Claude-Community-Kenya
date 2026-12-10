@@ -8,6 +8,7 @@ import { FEED_PAGE_SIZE } from "@/lib/constants"
 import { decodeHtmlEntities } from "@/lib/input-sanitization"
 import { publicUrl, variantKey } from "@/lib/gallery/r2"
 import { startOfTodayEAT } from "@/lib/event-dates"
+import { pickEventCovers } from "@/lib/events/event-covers"
 import type { Event } from "@/lib/types"
 import type {
   Event as PrismaEvent,
@@ -477,6 +478,29 @@ export async function getGalleryPhotos(
         }
       : null,
   }))
+}
+
+/**
+ * One cover photo per event, from that event's own album (featured first),
+ * for past events that have no poster. Keyed by event slug.
+ */
+export async function getEventCoverPhotos(): Promise<Record<string, string>> {
+  const rows = await prisma.meetupPhoto.findMany({
+    where: { eventId: { not: null } },
+    select: {
+      storageKey: true,
+      url: true,
+      thumbnailUrl: true,
+      event: { select: { slug: true } },
+    },
+    orderBy: [{ featured: "desc" }, { order: "asc" }, { takenAt: "desc" }, { createdAt: "desc" }],
+  })
+  return pickEventCovers(
+    rows.map((row) => {
+      const urls = resolvePhotoUrls(row)
+      return { eventSlug: row.event?.slug ?? null, url: urls.url, thumbnailUrl: urls.thumbnailUrl }
+    }),
+  )
 }
 
 /**

@@ -4,13 +4,15 @@
  * and author. The whole card is one link, so nothing interactive nests inside.
  *
  * Full mode (the Showcase feed) adds event provenance, needs badges and an
- * engagement strip. `compact` (Home) drops those and the empty-cover sparkle,
- * so a card never shows counts or placeholder art.
+ * engagement strip. `compact` (Home) drops those and the empty-cover tile,
+ * so a card never shows counts or placeholder art. In full mode a post with
+ * no image gets a quiet type tile (its type in Fraunces on the matte) instead
+ * of a blank square, the same idea as the city tile on a past event.
  */
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, MessageCircle, Sparkles } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 import type { ShowcasePostView } from "@/lib/showcase/queries";
 import { NEED_LABELS, TYPE_LABELS } from "@/lib/showcase/constants";
 import { BADGE_CLAY, CARD, META } from "./tokens";
@@ -47,8 +49,11 @@ export function WorkCard({ submission, compact = false }: WorkCardProps) {
           />
         ) : (
           !compact && (
-            <div className="flex h-full w-full items-center justify-center">
-              <Sparkles className="h-8 w-8 text-sand-2" aria-hidden="true" />
+            <div aria-hidden="true" className="flex h-full w-full flex-col items-center justify-center gap-2">
+              <span className="h-px w-8 bg-clay" />
+              <span className="font-display text-title font-medium text-ink-muted">
+                {TYPE_LABELS[submission.type]}
+              </span>
             </div>
           )
         )}

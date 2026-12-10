@@ -8,6 +8,9 @@
  * square artwork with text near the edges that a wide crop would cut. A tile
  * with no cover shows a plain square naming the city instead, so a row of
  * tiles keeps one rhythm. Phones never see that panel.
+ *
+ * `photoCover` is a photo taken at this same event, used when it has no
+ * poster, so past events show real people instead of a blank square.
  */
 
 import Image from "next/image";
@@ -26,11 +29,14 @@ interface EventRowProps {
   href: string;
   /** At lg and up, draw the row as a stacked card for a 3-up grid. Below lg it is unchanged. */
   tile?: boolean;
+  /** A photo from this event's own album, used when there is no poster. */
+  photoCover?: string | null;
 }
 
-export function EventRow({ event, href, tile = false }: EventRowProps) {
+export function EventRow({ event, href, tile = false, photoCover = null }: EventRowProps) {
   const { day, month } = eventDayMonth(event.date);
-  const cover = eventCover(event.posterUrl);
+  const poster = eventCover(event.posterUrl);
+  const cover = poster ?? photoCover;
   const columns = cover ? "grid-cols-[44px_minmax(0,1fr)_56px]" : "grid-cols-[44px_minmax(0,1fr)]";
   return (
     <Link
@@ -53,7 +59,14 @@ export function EventRow({ event, href, tile = false }: EventRowProps) {
         <div
           className={`relative size-14 overflow-hidden rounded-ctl bg-paper-alt ${tile ? "lg:order-first lg:aspect-square lg:h-auto lg:w-full" : ""}`}
         >
-          <Image src={cover} alt="" fill sizes={tile ? "(min-width: 1024px) 380px, 56px" : "56px"} className="object-cover" />
+          <Image
+            src={cover}
+            alt=""
+            fill
+            sizes={tile ? "(min-width: 1024px) 380px, 56px" : "56px"}
+            unoptimized={!poster}
+            className="object-cover"
+          />
         </div>
       ) : tile ? (
         <div
